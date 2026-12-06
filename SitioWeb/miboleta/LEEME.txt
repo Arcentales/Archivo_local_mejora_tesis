@@ -1,0 +1,19 @@
+1) Importar miboletaapi.sql en MySQL (crea las tablas; crea antes la BD "miboletaapi").
+2) Editar config.php con tu usuario/clave de MySQL.
+3) Copiar los PDF a boletas/<ruta_archivo>/<archivo>  (ej. boletas/BOLETAS_AGOSTO_2025/05220064.pdf).
+4) Ejecutar: php -S 0.0.0.0:8000   y abrir http://localhost:8000/login.php
+Acceso de prueba: DNI 62814906 o 87654321, contraseña 123456.
+
+API compartida por el sitio y Flutter:
+- Comprobar conexión BD: GET http://localhost:8000/api.php?action=health
+- Iniciar sesión: POST http://localhost:8000/api.php?action=login
+  Content-Type: application/json
+  {"dni":"62814906","password":"123456"}
+- Consultar sesión: GET /api.php?action=me
+- Listar boletas propias: GET /api.php?action=boletas
+- Ver PDF propio: GET /api.php?action=boleta&id=<id>
+
+Flutter usa http://10.0.2.2:8000/api.php por defecto para el emulador Android.
+Para otro dispositivo, configura MIBOLETA_API_URL al ejecutar Flutter.
+Para permitir clientes web desde otro origen, configura la variable de entorno
+MIBOLETA_ALLOWED_ORIGIN con el origen exacto permitido. En producción, usa HTTPS.
