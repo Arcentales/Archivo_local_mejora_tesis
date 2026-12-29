@@ -6,10 +6,8 @@ import '../models/models.dart';
 import '../theme.dart';
 import 'boletas_page.dart';
 import 'dashboard_page.dart';
-import 'empleados_page.dart';
-import 'periodos_page.dart';
+import 'gestion_page.dart';
 import 'profile_page.dart';
-import 'usuarios_page.dart';
 
 class _NavItem {
   const _NavItem({
@@ -41,10 +39,16 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  String? _gestionSubTab;
+
+  bool get _hasGestion {
+    final p = widget.user.permissions;
+    return p.empleados || p.usuarios || p.cargarBoletas;
+  }
 
   List<_NavItem> get _items {
     final p = widget.user.permissions;
-    final items = <_NavItem>[
+    return <_NavItem>[
       const _NavItem(
         key: 'inicio',
         label: 'Inicio',
@@ -58,67 +62,39 @@ class _AppShellState extends State<AppShell> {
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long_rounded,
         ),
-      if (p.empleados)
+      if (_hasGestion)
         const _NavItem(
-          key: 'empleados',
-          label: 'Empleados',
-          icon: Icons.badge_outlined,
-          selectedIcon: Icons.badge_rounded,
+          key: 'gestion',
+          label: 'Gestión',
+          icon: Icons.dashboard_customize_outlined,
+          selectedIcon: Icons.dashboard_customize_rounded,
         ),
-      if (p.usuarios)
-        const _NavItem(
-          key: 'usuarios',
-          label: 'Usuarios',
-          icon: Icons.manage_accounts_outlined,
-          selectedIcon: Icons.manage_accounts_rounded,
-        ),
-      if (p.cargarBoletas)
-        const _NavItem(
-          key: 'periodos',
-          label: 'Periodos',
-          icon: Icons.calendar_month_outlined,
-          selectedIcon: Icons.calendar_month_rounded,
-        ),
+      const _NavItem(
+        key: 'perfil',
+        label: 'Perfil',
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
+      ),
     ];
-
-    if (items.length < 5) {
-      items.add(
-        const _NavItem(
-          key: 'perfil',
-          label: 'Perfil',
-          icon: Icons.person_outline_rounded,
-          selectedIcon: Icons.person_rounded,
-        ),
-      );
-    }
-    return items;
   }
 
   void _navigateToTab(String tabKey) {
     final items = _items;
+    if (tabKey == 'empleados' || tabKey == 'usuarios' || tabKey == 'periodos') {
+      final gestionIndex = items.indexWhere((item) => item.key == 'gestion');
+      if (gestionIndex >= 0) {
+        setState(() {
+          _gestionSubTab = tabKey;
+          _selectedIndex = gestionIndex;
+        });
+      }
+      return;
+    }
+
     final index = items.indexWhere((item) => item.key == tabKey);
     if (index >= 0) {
       setState(() => _selectedIndex = index);
-      return;
     }
-    if (tabKey == 'perfil') {
-      _openProfileScreen();
-    }
-  }
-
-  void _openProfileScreen() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Mi perfil')),
-          body: ProfilePage(
-            api: widget.api,
-            user: widget.user,
-            onLogout: _handleLogout,
-          ),
-        ),
-      ),
-    );
   }
 
   void _handleLogout() {
@@ -138,12 +114,12 @@ class _AppShellState extends State<AppShell> {
         );
       case 'boletas':
         return BoletasPage(api: widget.api, user: widget.user);
-      case 'empleados':
-        return EmpleadosPage(api: widget.api);
-      case 'usuarios':
-        return UsuariosPage(api: widget.api);
-      case 'periodos':
-        return PeriodosPage(api: widget.api);
+      case 'gestion':
+        return GestionPage(
+          api: widget.api,
+          user: widget.user,
+          initialSubTab: _gestionSubTab,
+        );
       case 'perfil':
         return ProfilePage(
           api: widget.api,
@@ -170,24 +146,43 @@ class _AppShellState extends State<AppShell> {
         title: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: MiBoletaTheme.forest,
+                gradient: ConsultaTheme.headerGradient,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
-                Icons.receipt_long_rounded,
+                Icons.manage_search_rounded,
                 color: Colors.white,
-                size: 18,
+                size: 19,
               ),
             ),
             const SizedBox(width: 10),
-            Text(
-              current.label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 19,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    current.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17.5,
+                      color: ConsultaTheme.ink,
+                    ),
+                  ),
+                  const Text(
+                    'ConsultaApp',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: ConsultaTheme.muted,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -196,8 +191,11 @@ class _AppShellState extends State<AppShell> {
           if (current.key != 'perfil')
             IconButton(
               tooltip: 'Mi perfil',
-              onPressed: _openProfileScreen,
-              icon: const Icon(Icons.account_circle_outlined),
+              onPressed: () => _navigateToTab('perfil'),
+              icon: const Icon(
+                Icons.account_circle_outlined,
+                color: ConsultaTheme.navy,
+              ),
             ),
         ],
       ),
@@ -205,15 +203,16 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: safeIndex,
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE1EDE5),
+        surfaceTintColor: Colors.white,
+        indicatorColor: ConsultaTheme.surfaceAlt,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
         },
         destinations: [
           for (final item in items)
             NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon, color: MiBoletaTheme.forest),
+              icon: Icon(item.icon, color: ConsultaTheme.muted),
+              selectedIcon: Icon(item.selectedIcon, color: ConsultaTheme.navy),
               label: item.label,
             ),
         ],

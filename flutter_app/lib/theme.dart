@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
 
-class MiBoletaTheme {
-  static const forest = Color(0xFF1F4D36);
-  static const green = Color(0xFF2F6B4C);
-  static const background = Color(0xFFEEF2EF);
-  static const ink = Color(0xFF17241C);
-  static const muted = Color(0xFF69766E);
-  static const line = Color(0xFFCFD9D2);
-  static const cardBorder = Color(0xFFE2E9E4);
-  static const ochre = Color(0xFFC8902B);
-  static const danger = Color(0xFFA33A2C);
+class ConsultaTheme {
+  static const navy = Color(0xFF16325B);
+  static const blue = Color(0xFF2563EB);
+  static const teal = Color(0xFF0D9488);
+  static const background = Color(0xFFF3F6FA);
+  static const surfaceAlt = Color(0xFFE8EEF7);
+  static const ink = Color(0xFF0F172A);
+  static const muted = Color(0xFF64748B);
+  static const line = Color(0xFFCBD5E1);
+  static const cardBorder = Color(0xFFE2E8F0);
+  static const amber = Color(0xFFD97706);
+  static const danger = Color(0xFFDC2626);
+
+  static const headerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF16325B), Color(0xFF1E4E8C)],
+  );
 
   static ThemeData build() {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: background,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: forest,
-        primary: forest,
-        secondary: ochre,
+        seedColor: navy,
+        primary: navy,
+        secondary: blue,
+        tertiary: teal,
         surface: Colors.white,
       ),
       appBarTheme: const AppBarTheme(
@@ -29,8 +38,8 @@ class MiBoletaTheme {
         centerTitle: false,
       ),
       textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: forest,
-        selectionHandleColor: green,
+        cursorColor: navy,
+        selectionHandleColor: blue,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -47,7 +56,7 @@ class MiBoletaTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: forest, width: 1.5),
+          borderSide: const BorderSide(color: blue, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -55,7 +64,7 @@ class MiBoletaTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: danger, width: 1.5),
+          borderSide: const BorderSide(color: danger, width: 1.6),
         ),
       ),
     );
@@ -73,7 +82,8 @@ void showAppMessage(
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? MiBoletaTheme.danger : MiBoletaTheme.forest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: isError ? ConsultaTheme.danger : ConsultaTheme.navy,
       ),
     );
 }

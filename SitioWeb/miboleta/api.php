@@ -293,8 +293,10 @@ if ($action === 'boleta' && $method === 'GET') {
     api_database_error($exception);
   }
 
+  $disposition = (($_GET['download'] ?? '') === '1') ? 'attachment' : 'inline';
+  $downloadName = basename((string)$boleta['archivo']) ?: ('boleta-'.$id.'.pdf');
   header('Content-Type: application/pdf');
-  header('Content-Disposition: inline; filename="boleta-'.$id.'.pdf"');
+  header('Content-Disposition: '.$disposition.'; filename="'.$downloadName.'"');
   header('Content-Length: '.filesize($filePath));
   header('Cache-Control: private, no-store');
   readfile($filePath);

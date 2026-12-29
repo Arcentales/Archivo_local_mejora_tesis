@@ -5,19 +5,19 @@ import 'screens/app_shell.dart';
 import 'theme.dart';
 
 void main() {
-  runApp(const MiBoletaApp());
+  runApp(const ConsultaApp());
 }
 
-class MiBoletaApp extends StatefulWidget {
-  const MiBoletaApp({super.key, this.api});
+class ConsultaApp extends StatefulWidget {
+  const ConsultaApp({super.key, this.api});
 
   final ApiService? api;
 
   @override
-  State<MiBoletaApp> createState() => _MiBoletaAppState();
+  State<ConsultaApp> createState() => _ConsultaAppState();
 }
 
-class _MiBoletaAppState extends State<MiBoletaApp> {
+class _ConsultaAppState extends State<ConsultaApp> {
   late final ApiService _api;
   late final bool _ownsApi;
 
@@ -37,9 +37,9 @@ class _MiBoletaAppState extends State<MiBoletaApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mi Boleta',
+      title: 'ConsultaApp',
       debugShowCheckedModeBanner: false,
-      theme: MiBoletaTheme.build(),
+      theme: ConsultaTheme.build(),
       home: LoginPage(api: _api),
     );
   }
@@ -134,7 +134,7 @@ class _LoginPageState extends State<LoginPage> {
                     keyboardType: TextInputType.url,
                     decoration: const InputDecoration(
                       labelText: 'URL de api.php',
-                      hintText: 'http://127.0.0.1:8000/api.php',
+                      hintText: 'http://10.0.2.2:8000/api.php',
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -143,15 +143,15 @@ class _LoginPageState extends State<LoginPage> {
                     runSpacing: 6,
                     children: [
                       ActionChip(
-                        label: const Text('USB (127.0.0.1)'),
-                        onPressed: () {
-                          controller.text = 'http://127.0.0.1:8000/api.php';
-                        },
-                      ),
-                      ActionChip(
                         label: const Text('Emulador (10.0.2.2)'),
                         onPressed: () {
                           controller.text = 'http://10.0.2.2:8000/api.php';
+                        },
+                      ),
+                      ActionChip(
+                        label: const Text('USB (127.0.0.1)'),
+                        onPressed: () {
+                          controller.text = 'http://127.0.0.1:8000/api.php';
                         },
                       ),
                     ],
@@ -163,8 +163,8 @@ class _LoginPageState extends State<LoginPage> {
                       style: TextStyle(
                         fontSize: 12.5,
                         color: testStatus!.startsWith('Conexión exitosa')
-                            ? MiBoletaTheme.green
-                            : MiBoletaTheme.danger,
+                            ? ConsultaTheme.teal
+                            : ConsultaTheme.danger,
                       ),
                     ),
                   ],
@@ -182,7 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                     setState(() {});
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: MiBoletaTheme.green,
+                    backgroundColor: ConsultaTheme.navy,
                   ),
                   child: const Text('Guardar'),
                 ),
@@ -198,47 +198,70 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight > 52
-                          ? constraints.maxHeight - 52
-                          : 0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildBrand(),
-                        const SizedBox(height: 34),
-                        _buildHeading(),
-                        const SizedBox(height: 26),
-                        _buildLoginCard(),
-                        const SizedBox(height: 16),
-                        Center(
-                          child: TextButton.icon(
-                            onPressed: _configureServer,
-                            icon: const Icon(Icons.dns_outlined, size: 17),
-                            label: Text(
-                              'Servidor: ${Uri.tryParse(_api.baseUrl)?.host ?? _api.baseUrl}',
-                              style: const TextStyle(fontSize: 12.5),
-                            ),
-                          ),
+      body: Stack(
+        children: [
+          Container(
+            height: 280,
+            decoration: const BoxDecoration(
+              gradient: ConsultaTheme.headerGradient,
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(36),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight > 52
+                              ? constraints.maxHeight - 52
+                              : 0,
                         ),
-                      ],
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildBrand(),
+                            const SizedBox(height: 28),
+                            _buildHeading(),
+                            const SizedBox(height: 26),
+                            _buildLoginCard(),
+                            const SizedBox(height: 18),
+                            Center(
+                              child: OutlinedButton.icon(
+                                onPressed: _configureServer,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: ConsultaTheme.navy,
+                                  backgroundColor: Colors.white,
+                                  side: const BorderSide(
+                                    color: ConsultaTheme.cardBorder,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.dns_outlined, size: 17),
+                                label: Text(
+                                  'Servidor: ${Uri.tryParse(_api.baseUrl)?.host ?? _api.baseUrl}',
+                                  style: const TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -250,32 +273,44 @@ class _LoginPageState extends State<LoginPage> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: MiBoletaTheme.forest,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
           ),
           child: const Icon(
-            Icons.receipt_long_rounded,
+            Icons.manage_search_rounded,
             color: Colors.white,
-            size: 25,
+            size: 27,
           ),
         ),
         const SizedBox(width: 12),
-        const Text(
-          'MI BOLETA',
-          style: TextStyle(
-            color: MiBoletaTheme.forest,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.5,
+        const Expanded(
+          child: Text(
+            'ConsultaApp',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         Container(
-          width: 8,
-          height: 8,
-          decoration: const BoxDecoration(
-            color: MiBoletaTheme.ochre,
-            shape: BoxShape.circle,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            'Portal Móvil',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -283,26 +318,26 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildHeading() {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           'Hola de nuevo',
           style: TextStyle(
-            color: MiBoletaTheme.ink,
-            fontSize: 32,
-            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            fontSize: 31,
+            fontWeight: FontWeight.w800,
             height: 1.15,
-            letterSpacing: -0.8,
+            letterSpacing: -0.6,
           ),
         ),
-        SizedBox(height: 9),
+        const SizedBox(height: 8),
         Text(
-          'Ingresa tus datos para consultar tus boletas.',
+          'Ingresa tus datos para consultar y descargar tus boletas.',
           style: TextStyle(
-            color: MiBoletaTheme.muted,
-            fontSize: 15,
-            height: 1.5,
+            color: Colors.white.withValues(alpha: 0.88),
+            fontSize: 14.5,
+            height: 1.45,
           ),
         ),
       ],
@@ -315,10 +350,10 @@ class _LoginPageState extends State<LoginPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: MiBoletaTheme.cardBorder),
+        border: Border.all(color: ConsultaTheme.cardBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x121F4D36),
+            color: Color(0x1416325B),
             blurRadius: 28,
             offset: Offset(0, 12),
           ),
@@ -332,7 +367,7 @@ class _LoginPageState extends State<LoginPage> {
             const Text(
               'Iniciar sesión',
               style: TextStyle(
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
@@ -340,13 +375,13 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 6),
             const Text(
               'Usa tus credenciales de acceso.',
-              style: TextStyle(color: MiBoletaTheme.muted, fontSize: 13),
+              style: TextStyle(color: ConsultaTheme.muted, fontSize: 13),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             const Text(
               'DNI',
               style: TextStyle(
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -375,7 +410,7 @@ class _LoginPageState extends State<LoginPage> {
             const Text(
               'Contraseña',
               style: TextStyle(
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -416,7 +451,7 @@ class _LoginPageState extends State<LoginPage> {
               child: FilledButton(
                 onPressed: _isSubmitting ? null : _submit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: MiBoletaTheme.green,
+                  backgroundColor: ConsultaTheme.blue,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

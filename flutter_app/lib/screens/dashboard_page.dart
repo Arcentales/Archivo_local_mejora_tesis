@@ -60,12 +60,18 @@ class _DashboardPageState extends State<DashboardPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: [
-              _HeaderBanner(user: user, misBoletas: stats.misBoletas),
-              const SizedBox(height: 18),
+              _HeaderBanner(
+                user: user,
+                misBoletas: stats.misBoletas,
+                onTapBoletas: user.permissions.consultarBoletas
+                    ? () => widget.onNavigateTab('boletas')
+                    : null,
+              ),
+              const SizedBox(height: 20),
               const Text(
                 'Resumen del sistema',
                 style: TextStyle(
-                  color: MiBoletaTheme.ink,
+                  color: ConsultaTheme.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -77,13 +83,14 @@ class _DashboardPageState extends State<DashboardPage> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.55,
+                childAspectRatio: 1.5,
                 children: [
                   _StatCard(
                     label: 'Empleados',
                     value: stats.empleados.toString(),
                     icon: Icons.badge_outlined,
-                    color: MiBoletaTheme.forest,
+                    color: ConsultaTheme.navy,
+                    badgeBg: const Color(0xFFE6ECF5),
                     onTap: user.permissions.empleados
                         ? () => widget.onNavigateTab('empleados')
                         : null,
@@ -92,7 +99,8 @@ class _DashboardPageState extends State<DashboardPage> {
                     label: 'Usuarios activos',
                     value: stats.usuariosActivos.toString(),
                     icon: Icons.people_outline_rounded,
-                    color: MiBoletaTheme.green,
+                    color: ConsultaTheme.blue,
+                    badgeBg: const Color(0xFFE8F0FE),
                     onTap: user.permissions.usuarios
                         ? () => widget.onNavigateTab('usuarios')
                         : null,
@@ -101,7 +109,8 @@ class _DashboardPageState extends State<DashboardPage> {
                     label: 'Boletas cargadas',
                     value: stats.boletas.toString(),
                     icon: Icons.receipt_long_outlined,
-                    color: MiBoletaTheme.ochre,
+                    color: ConsultaTheme.amber,
+                    badgeBg: const Color(0xFFFEF3C7),
                     onTap: user.permissions.consultarBoletas
                         ? () => widget.onNavigateTab('boletas')
                         : null,
@@ -110,7 +119,8 @@ class _DashboardPageState extends State<DashboardPage> {
                     label: 'Áreas',
                     value: stats.areas.toString(),
                     icon: Icons.apartment_rounded,
-                    color: const Color(0xFF3E6B5C),
+                    color: ConsultaTheme.teal,
+                    badgeBg: const Color(0xFFCCFBF1),
                   ),
                 ],
               ),
@@ -118,7 +128,7 @@ class _DashboardPageState extends State<DashboardPage> {
               const Text(
                 'Accesos rápidos',
                 style: TextStyle(
-                  color: MiBoletaTheme.ink,
+                  color: ConsultaTheme.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -163,7 +173,7 @@ class _DashboardPageState extends State<DashboardPage> {
               const Text(
                 'Últimos periodos',
                 style: TextStyle(
-                  color: MiBoletaTheme.ink,
+                  color: ConsultaTheme.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -173,14 +183,14 @@ class _DashboardPageState extends State<DashboardPage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: MiBoletaTheme.cardBorder),
+                  border: Border.all(color: ConsultaTheme.cardBorder),
                 ),
                 child: data.periodos.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
                         child: Text(
                           'No hay periodos registrados.',
-                          style: TextStyle(color: MiBoletaTheme.muted),
+                          style: TextStyle(color: ConsultaTheme.muted),
                         ),
                       )
                     : Column(
@@ -189,7 +199,7 @@ class _DashboardPageState extends State<DashboardPage> {
                             if (i > 0)
                               const Divider(
                                 height: 1,
-                                color: MiBoletaTheme.cardBorder,
+                                color: ConsultaTheme.cardBorder,
                               ),
                             _PeriodoRow(periodo: data.periodos[i]),
                           ],
@@ -205,32 +215,44 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 class _HeaderBanner extends StatelessWidget {
-  const _HeaderBanner({required this.user, required this.misBoletas});
+  const _HeaderBanner({
+    required this.user,
+    required this.misBoletas,
+    this.onTapBoletas,
+  });
 
   final UserSession user;
   final int misBoletas;
+  final VoidCallback? onTapBoletas;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: MiBoletaTheme.forest,
-        borderRadius: BorderRadius.circular(20),
+        gradient: ConsultaTheme.headerGradient,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x2216325B),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(14),
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(
               Icons.verified_user_outlined,
               color: Colors.white,
-              size: 26,
+              size: 27,
             ),
           ),
           const SizedBox(width: 14),
@@ -242,21 +264,49 @@ class _HeaderBanner extends StatelessWidget {
                   'DNI ${user.dni}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Rol: ${user.rol} · Mis boletas: $misBoletas',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 13,
                   ),
                 ),
               ],
             ),
           ),
+          if (onTapBoletas != null)
+            InkWell(
+              onTap: onTapBoletas,
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.download_rounded, color: Colors.white, size: 17),
+                    SizedBox(width: 4),
+                    Text(
+                      'Ver',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -269,6 +319,7 @@ class _StatCard extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.color,
+    required this.badgeBg,
     this.onTap,
   });
 
@@ -276,6 +327,7 @@ class _StatCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
+  final Color badgeBg;
   final VoidCallback? onTap;
 
   @override
@@ -290,7 +342,7 @@ class _StatCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: MiBoletaTheme.cardBorder),
+            border: Border.all(color: ConsultaTheme.cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,12 +351,19 @@ class _StatCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(icon, color: color, size: 22),
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: color, size: 19),
+                  ),
                   if (onTap != null)
                     const Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 13,
-                      color: MiBoletaTheme.muted,
+                      color: ConsultaTheme.muted,
                     ),
                 ],
               ),
@@ -314,7 +373,7 @@ class _StatCard extends StatelessWidget {
                   Text(
                     value,
                     style: const TextStyle(
-                      color: MiBoletaTheme.ink,
+                      color: ConsultaTheme.ink,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
@@ -324,7 +383,7 @@ class _StatCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: MiBoletaTheme.muted,
+                      color: ConsultaTheme.muted,
                       fontSize: 12.5,
                     ),
                   ),
@@ -352,12 +411,12 @@ class _QuickActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ActionChip(
-      avatar: Icon(icon, size: 18, color: MiBoletaTheme.forest),
+      avatar: Icon(icon, size: 18, color: ConsultaTheme.blue),
       label: Text(label),
       backgroundColor: Colors.white,
-      side: const BorderSide(color: MiBoletaTheme.cardBorder),
+      side: const BorderSide(color: ConsultaTheme.cardBorder),
       labelStyle: const TextStyle(
-        color: MiBoletaTheme.ink,
+        color: ConsultaTheme.ink,
         fontWeight: FontWeight.w600,
       ),
       onPressed: onPressed,
@@ -375,11 +434,11 @@ class _PeriodoRow extends StatelessWidget {
     final isClosed = periodo.estadoProceso == 'CERRADO';
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: MiBoletaTheme.background,
+        backgroundColor: ConsultaTheme.surfaceAlt,
         child: Text(
           periodo.mes.toString().padLeft(2, '0'),
           style: const TextStyle(
-            color: MiBoletaTheme.forest,
+            color: ConsultaTheme.navy,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
@@ -388,26 +447,24 @@ class _PeriodoRow extends StatelessWidget {
       title: Text(
         '${periodo.nombremes} ${periodo.anno}',
         style: const TextStyle(
-          color: MiBoletaTheme.ink,
+          color: ConsultaTheme.ink,
           fontWeight: FontWeight.w600,
         ),
       ),
       subtitle: Text(
         'Estado: ${periodo.estado}',
-        style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 12.5),
+        style: const TextStyle(color: ConsultaTheme.muted, fontSize: 12.5),
       ),
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isClosed
-              ? const Color(0xFFE7F1EB)
-              : const Color(0xFFFFF4E0),
+          color: isClosed ? const Color(0xFFCCFBF1) : const Color(0xFFFEF3C7),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           periodo.estadoProceso,
           style: TextStyle(
-            color: isClosed ? MiBoletaTheme.forest : const Color(0xFF9A6700),
+            color: isClosed ? ConsultaTheme.teal : ConsultaTheme.amber,
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
           ),
@@ -432,12 +489,12 @@ class _ErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.cloud_off_rounded,
-                size: 46, color: MiBoletaTheme.muted),
+                size: 46, color: ConsultaTheme.muted),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: MiBoletaTheme.ink),
+              style: const TextStyle(color: ConsultaTheme.ink),
             ),
             const SizedBox(height: 14),
             FilledButton.icon(

@@ -5,6 +5,18 @@ import '../api_service.dart';
 import '../models/models.dart';
 import '../theme.dart';
 
+const _pdfChannel = MethodChannel('miboleta/pdf');
+
+Future<String> saveBoletaPdfToDownloads(BoletaItem boleta, Uint8List bytes) async {
+  final mes = boleta.mes.toString().padLeft(2, '0');
+  final fileName = 'boleta_${boleta.anno}_${mes}_${boleta.numeroDni}.pdf';
+  final saved = await _pdfChannel.invokeMethod<String>(
+    'savePdf',
+    {'bytes': bytes, 'fileName': fileName},
+  );
+  return saved ?? 'Descargas/ConsultaApp/$fileName';
+}
+
 class BoletasPage extends StatefulWidget {
   const BoletasPage({
     super.key,
@@ -25,6 +37,7 @@ class _BoletasPageState extends State<BoletasPage> {
   int? _selectedMes;
   bool _scopeAll = false;
   bool _loading = true;
+  int? _downloadingId;
   String? _error;
   List<BoletaItem> _boletas = const [];
 
@@ -68,6 +81,30 @@ class _BoletasPageState extends State<BoletasPage> {
     }
   }
 
+  Future<void> _downloadBoleta(BoletaItem boleta) async {
+    if (_downloadingId != null) return;
+    setState(() => _downloadingId = boleta.id);
+    try {
+      final bytes = await widget.api.downloadBoletaPdf(boleta.id);
+      final location = await saveBoletaPdfToDownloads(boleta, bytes);
+      if (!mounted) return;
+      showAppMessage(context, 'Boleta guardada en $location');
+      _load();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      showAppMessage(context, e.message, isError: true);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      showAppMessage(
+        context,
+        e.message ?? 'No se pudo guardar el PDF en Descargas.',
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _downloadingId = null);
+    }
+  }
+
   void _clearFilters() {
     _dniController.clear();
     _annoController.clear();
@@ -78,6 +115,7 @@ class _BoletasPageState extends State<BoletasPage> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = widget.user.isAdmin;
+    final canDownload = widget.user.permissions.verBoletas || isAdmin;
 
     return Column(
       children: [
@@ -102,6 +140,20 @@ class _BoletasPageState extends State<BoletasPage> {
                     ),
                   ],
                   selected: {_scopeAll},
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.resolveWith((states) {
+                      if (states.contains(WidgetState.selected)) {
+                        return ConsultaTheme.surfaceAlt;
+                      }
+                      return Colors.white;
+                    }),
+                    foregroundColor: WidgetStateProperty.resolveWith((states) {
+                      if (states.contains(WidgetState.selected)) {
+                        return ConsultaTheme.navy;
+                      }
+                      return ConsultaTheme.muted;
+                    }),
+                  ),
                   onSelectionChanged: (selection) {
                     setState(() => _scopeAll = selection.first);
                     _load();
@@ -171,7 +223,7 @@ class _BoletasPageState extends State<BoletasPage> {
                     onPressed: _load,
                     tooltip: 'Filtrar',
                     style: IconButton.styleFrom(
-                      backgroundColor: MiBoletaTheme.green,
+                      backgroundColor: ConsultaTheme.blue,
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.search_rounded),
@@ -181,18 +233,18 @@ class _BoletasPageState extends State<BoletasPage> {
             ],
           ),
         ),
-        const Divider(height: 1, color: MiBoletaTheme.cardBorder),
+        const Divider(height: 1, color: ConsultaTheme.cardBorder),
         Expanded(
           child: RefreshIndicator(
             onRefresh: _load,
-            child: _buildBody(),
+            child: _buildBody(canDownload),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(bool canDownload) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -204,7 +256,7 @@ class _BoletasPageState extends State<BoletasPage> {
             child: Column(
               children: [
                 const Icon(Icons.error_outline_rounded,
-                    size: 44, color: MiBoletaTheme.danger),
+                    size: 44, color: ConsultaTheme.danger),
                 const SizedBox(height: 10),
                 Text(_error!, textAlign: TextAlign.center),
                 const SizedBox(height: 12),
@@ -223,14 +275,14 @@ class _BoletasPageState extends State<BoletasPage> {
             child: Column(
               children: [
                 const Icon(Icons.receipt_long_outlined,
-                    size: 52, color: MiBoletaTheme.muted),
+                    size: 52, color: ConsultaTheme.muted),
                 const SizedBox(height: 12),
                 Text(
                   _scopeAll
                       ? 'No se encontraron boletas con ese filtro.'
                       : 'No tienes boletas registradas para tu DNI (${widget.user.dni}).',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: MiBoletaTheme.muted),
+                  style: const TextStyle(color: ConsultaTheme.muted),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
@@ -250,6 +302,8 @@ class _BoletasPageState extends State<BoletasPage> {
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final boleta = _boletas[index];
+        final isDownloading = _downloadingId == boleta.id;
+
         return Material(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -271,7 +325,7 @@ class _BoletasPageState extends State<BoletasPage> {
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MiBoletaTheme.cardBorder),
+                border: Border.all(color: ConsultaTheme.cardBorder),
               ),
               child: Row(
                 children: [
@@ -279,12 +333,12 @@ class _BoletasPageState extends State<BoletasPage> {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: MiBoletaTheme.background,
+                      color: ConsultaTheme.surfaceAlt,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.picture_as_pdf_outlined,
-                      color: MiBoletaTheme.forest,
+                      color: ConsultaTheme.navy,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -295,7 +349,7 @@ class _BoletasPageState extends State<BoletasPage> {
                         Text(
                           '${boleta.mesNombre} ${boleta.anno}',
                           style: const TextStyle(
-                            color: MiBoletaTheme.ink,
+                            color: ConsultaTheme.ink,
                             fontWeight: FontWeight.w700,
                             fontSize: 15.5,
                           ),
@@ -304,7 +358,7 @@ class _BoletasPageState extends State<BoletasPage> {
                         Text(
                           'DNI: ${boleta.numeroDni} · Cód: ${boleta.codigoVerificacion}',
                           style: const TextStyle(
-                            color: MiBoletaTheme.muted,
+                            color: ConsultaTheme.muted,
                             fontSize: 12.5,
                           ),
                         ),
@@ -312,11 +366,11 @@ class _BoletasPageState extends State<BoletasPage> {
                         Text(
                           boleta.fueVisualizada
                               ? 'Visto: ${boleta.visualizacion}'
-                              : 'Sin visualizar',
+                              : 'Disponible para descargar',
                           style: TextStyle(
                             color: boleta.fueVisualizada
-                                ? MiBoletaTheme.green
-                                : MiBoletaTheme.ochre,
+                                ? ConsultaTheme.teal
+                                : ConsultaTheme.blue,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -324,9 +378,25 @@ class _BoletasPageState extends State<BoletasPage> {
                       ],
                     ),
                   ),
+                  if (canDownload)
+                    IconButton(
+                      tooltip: 'Descargar PDF',
+                      onPressed:
+                          isDownloading ? null : () => _downloadBoleta(boleta),
+                      icon: isDownloading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(
+                              Icons.download_rounded,
+                              color: ConsultaTheme.blue,
+                            ),
+                    ),
                   const Icon(
                     Icons.chevron_right_rounded,
-                    color: MiBoletaTheme.muted,
+                    color: ConsultaTheme.muted,
                   ),
                 ],
               ),
@@ -375,6 +445,7 @@ class BoletaDetailPage extends StatefulWidget {
 
 class _BoletaDetailPageState extends State<BoletaDetailPage> {
   bool _openingPdf = false;
+  bool _downloadingPdf = false;
 
   Future<void> _openPdf() async {
     setState(() => _openingPdf = true);
@@ -384,6 +455,7 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => BoletaPdfPage(
+            boleta: widget.boleta,
             title: '${widget.boleta.mesNombre} ${widget.boleta.anno}',
             pdfBytes: bytes,
           ),
@@ -394,6 +466,28 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
       showAppMessage(context, e.message, isError: true);
     } finally {
       if (mounted) setState(() => _openingPdf = false);
+    }
+  }
+
+  Future<void> _downloadPdf() async {
+    setState(() => _downloadingPdf = true);
+    try {
+      final bytes = await widget.api.downloadBoletaPdf(widget.boleta.id);
+      final location = await saveBoletaPdfToDownloads(widget.boleta, bytes);
+      if (!mounted) return;
+      showAppMessage(context, 'Boleta guardada en $location');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      showAppMessage(context, e.message, isError: true);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      showAppMessage(
+        context,
+        e.message ?? 'No se pudo guardar el PDF en Descargas.',
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _downloadingPdf = false);
     }
   }
 
@@ -412,7 +506,7 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: MiBoletaTheme.cardBorder),
+              border: Border.all(color: ConsultaTheme.cardBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,7 +516,7 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: MiBoletaTheme.ink,
+                    color: ConsultaTheme.ink,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -444,13 +538,13 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
             ),
           ),
           const SizedBox(height: 18),
-          if (canView)
+          if (canView) ...[
             SizedBox(
               height: 52,
               child: FilledButton.icon(
-                onPressed: _openingPdf ? null : _openPdf,
+                onPressed: (_openingPdf || _downloadingPdf) ? null : _openPdf,
                 style: FilledButton.styleFrom(
-                  backgroundColor: MiBoletaTheme.green,
+                  backgroundColor: ConsultaTheme.navy,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -466,9 +560,36 @@ class _BoletaDetailPageState extends State<BoletaDetailPage> {
                         ),
                       )
                     : const Icon(Icons.picture_as_pdf_rounded),
-                label: Text(_openingPdf ? 'Descargando PDF...' : 'Ver boleta PDF'),
+                label: Text(_openingPdf ? 'Abriendo PDF...' : 'Ver boleta PDF'),
               ),
             ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed:
+                    (_openingPdf || _downloadingPdf) ? null : _downloadPdf,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ConsultaTheme.blue,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: ConsultaTheme.blue),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: _downloadingPdf
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.download_rounded),
+                label: Text(
+                  _downloadingPdf ? 'Descargando...' : 'Descargar PDF',
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -492,14 +613,14 @@ class _DetailRow extends StatelessWidget {
             width: 145,
             child: Text(
               label,
-              style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 13.5),
+              style: const TextStyle(color: ConsultaTheme.muted, fontSize: 13.5),
             ),
           ),
           Expanded(
             child: Text(
               value.isEmpty ? '—' : value,
               style: const TextStyle(
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
                 fontWeight: FontWeight.w600,
                 fontSize: 13.5,
               ),
@@ -514,10 +635,12 @@ class _DetailRow extends StatelessWidget {
 class BoletaPdfPage extends StatefulWidget {
   const BoletaPdfPage({
     super.key,
+    required this.boleta,
     required this.title,
     required this.pdfBytes,
   });
 
+  final BoletaItem boleta;
   final String title;
   final Uint8List pdfBytes;
 
@@ -526,8 +649,8 @@ class BoletaPdfPage extends StatefulWidget {
 }
 
 class _BoletaPdfPageState extends State<BoletaPdfPage> {
-  static const _channel = MethodChannel('miboleta/pdf');
   late Future<List<Uint8List>> _pagesFuture;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -536,7 +659,7 @@ class _BoletaPdfPageState extends State<BoletaPdfPage> {
   }
 
   Future<List<Uint8List>> _render() async {
-    final result = await _channel.invokeMethod<List<dynamic>>(
+    final result = await _pdfChannel.invokeMethod<List<dynamic>>(
       'renderPdf',
       {'bytes': widget.pdfBytes},
     );
@@ -545,10 +668,45 @@ class _BoletaPdfPageState extends State<BoletaPdfPage> {
         .toList(growable: false);
   }
 
+  Future<void> _download() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final location =
+          await saveBoletaPdfToDownloads(widget.boleta, widget.pdfBytes);
+      if (!mounted) return;
+      showAppMessage(context, 'Boleta guardada en $location');
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      showAppMessage(
+        context,
+        e.message ?? 'No se pudo guardar el PDF en Descargas.',
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('PDF · ${widget.title}')),
+      appBar: AppBar(
+        title: Text('PDF · ${widget.title}'),
+        actions: [
+          IconButton(
+            tooltip: 'Descargar PDF',
+            onPressed: _saving ? null : _download,
+            icon: _saving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download_rounded, color: ConsultaTheme.blue),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Uint8List>>(
         future: _pagesFuture,
         builder: (context, snapshot) {

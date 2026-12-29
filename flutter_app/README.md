@@ -1,30 +1,24 @@
-# Mi Boleta Flutter
+# ConsultaApp (Flutter)
 
-Primera pantalla móvil de inicio de sesión. El formulario valida el DNI y la
-contraseña localmente; la autenticación todavía no está conectada al servidor.
+Aplicación móvil ConsultaApp para consultar y descargar boletas de pago, gestionar empleados, usuarios y periodos.
 
-Esta carpeta contiene el código Dart, las dependencias y las pruebas; aún no
-incluye los directorios nativos/web generados por el Flutter SDK. Para
-ejecutarla, intégrala en un proyecto creado con `flutter create` y conserva
-`lib/main.dart` y `test/login_page_test.dart`.
+## Levantar en Android Studio
 
-El login se conecta a `api.php` usando la URL por defecto
-`http://10.0.2.2:8000/api.php` (emulador Android). Puedes cambiarla al ejecutar:
-
-```shell
-flutter run --dart-define=MIBOLETA_API_URL=http://<host>:8000/api.php
-```
-
-Inicia el servidor PHP desde `SitioWeb/miboleta` con
-`php -S 0.0.0.0:8000`. La API comparte la conexión MySQL configurada en
-`config.php`; no pongas credenciales de la base de datos en Flutter.
-Para producción, configura la API detrás de HTTPS.
+1. Abre la carpeta `Local/flutter_app` en Android Studio.
+2. Inicia el servidor PHP desde `Local/SitioWeb/miboleta`:
+   ```shell
+   php -S 0.0.0.0:8000
+   ```
+3. Asegúrate de tener MySQL corriendo e importado `miboletaapi.sql` (o `BD/miboletaapi_corregido.sql`).
+4. Por defecto la app apunta a `http://10.0.2.2:8000/api.php` (Emulador de Android Studio). Para otro dispositivo, configura `MIBOLETA_API_URL` o cámbialo desde el botón **Servidor** en el login:
+   ```shell
+   flutter run --dart-define=MIBOLETA_API_URL=http://<host>:8000/api.php
+   ```
 
 ## Verificar
 
-Con Flutter instalado y los directorios de plataforma disponibles:
-
 ```shell
 flutter pub get
+flutter test
 flutter run
 ```

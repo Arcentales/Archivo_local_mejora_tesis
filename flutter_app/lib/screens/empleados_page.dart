@@ -74,7 +74,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: MiBoletaTheme.danger),
+            style: FilledButton.styleFrom(backgroundColor: ConsultaTheme.danger),
             child: const Text('Eliminar'),
           ),
         ],
@@ -98,7 +98,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        backgroundColor: MiBoletaTheme.forest,
+        backgroundColor: ConsultaTheme.navy,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_alt_1_rounded),
         label: const Text('Nuevo'),
@@ -125,7 +125,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                 IconButton.filled(
                   onPressed: _load,
                   style: IconButton.styleFrom(
-                    backgroundColor: MiBoletaTheme.green,
+                    backgroundColor: ConsultaTheme.blue,
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.search_rounded),
@@ -133,7 +133,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
               ],
             ),
           ),
-          const Divider(height: 1, color: MiBoletaTheme.cardBorder),
+          const Divider(height: 1, color: ConsultaTheme.cardBorder),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _load,
@@ -166,7 +166,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
       return const Center(
         child: Text(
           'No se encontraron empleados.',
-          style: TextStyle(color: MiBoletaTheme.muted),
+          style: TextStyle(color: ConsultaTheme.muted),
         ),
       );
     }
@@ -182,7 +182,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: MiBoletaTheme.cardBorder),
+            border: Border.all(color: ConsultaTheme.cardBorder),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -190,7 +190,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
               emp.nombreCompleto,
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
               ),
             ),
             subtitle: Column(
@@ -199,20 +199,20 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                 const SizedBox(height: 4),
                 Text(
                   'DNI: ${emp.dni}${emp.cargo.isNotEmpty ? ' · ${emp.cargo}' : ''}',
-                  style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 12.5),
+                  style: const TextStyle(color: ConsultaTheme.muted, fontSize: 12.5),
                 ),
                 if (emp.email.isNotEmpty)
                   Text(
                     emp.email,
-                    style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 12),
+                    style: const TextStyle(color: ConsultaTheme.muted, fontSize: 12),
                   ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? const Color(0xFFE7F1EB)
-                        : const Color(0xFFFBE9E7),
+                        ? const Color(0xFFCCFBF1)
+                        : const Color(0xFFFEE2E2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -220,7 +220,7 @@ class _EmpleadosPageState extends State<EmpleadosPage> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: isActive ? MiBoletaTheme.forest : MiBoletaTheme.danger,
+                      color: isActive ? ConsultaTheme.teal : ConsultaTheme.danger,
                     ),
                   ),
                 ),
@@ -394,7 +394,7 @@ class _EmpleadoFormPageState extends State<EmpleadoFormPage> {
               child: FilledButton(
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: MiBoletaTheme.green,
+                  backgroundColor: ConsultaTheme.blue,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

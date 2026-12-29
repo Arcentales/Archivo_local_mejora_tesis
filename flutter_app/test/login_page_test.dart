@@ -5,7 +5,7 @@ import 'package:miboleta_flutter/main.dart';
 import 'package:miboleta_flutter/models/models.dart';
 
 class _FakeApiService extends ApiService {
-  _FakeApiService() : super(initialBaseUrl: 'http://localhost/api.php');
+  _FakeApiService() : super(initialBaseUrl: 'http://10.0.2.2:8000/api.php');
 
   @override
   Future<UserSession> login(String dni, String password) async {
@@ -44,9 +44,9 @@ class _FakeApiService extends ApiService {
       stats: DashboardStats(
         empleados: 254,
         usuariosActivos: 250,
-        boletas: 2770,
+        boletas: 2772,
         areas: 38,
-        misBoletas: 0,
+        misBoletas: 1,
       ),
       periodos: [
         PeriodoItem(
@@ -62,12 +62,37 @@ class _FakeApiService extends ApiService {
       ],
     );
   }
+
+  @override
+  Future<List<BoletaItem>> getBoletas({
+    int? anno,
+    int? mes,
+    String? dni,
+    bool scopeAll = false,
+  }) async {
+    return const [
+      BoletaItem(
+        id: 5815,
+        numeroDni: '62814906',
+        anno: 2026,
+        mes: 4,
+        rutaArchivo: 'BOLETAS_ABRIL_2026',
+        archivo: '62814906.pdf',
+        codigoVerificacion: 'JUA2026',
+        visualizacion: '0000-00-00 00:00:00',
+        direccionIp: '',
+      ),
+    ];
+  }
 }
 
 void main() {
-  testWidgets('login form validates credentials before submission',
+  testWidgets('login shows ConsultaApp branding and validates inputs',
       (tester) async {
-    await tester.pumpWidget(MiBoletaApp(api: _FakeApiService()));
+    await tester.pumpWidget(ConsultaApp(api: _FakeApiService()));
+
+    expect(find.text('ConsultaApp'), findsOneWidget);
+    expect(find.text('Servidor: 10.0.2.2'), findsOneWidget);
 
     await tester.tap(find.text('Ingresar'));
     await tester.pumpAndSettle();
@@ -77,7 +102,7 @@ void main() {
   });
 
   testWidgets('password visibility can be toggled', (tester) async {
-    await tester.pumpWidget(MiBoletaApp(api: _FakeApiService()));
+    await tester.pumpWidget(ConsultaApp(api: _FakeApiService()));
 
     final passwordField = find.byType(TextField).last;
     expect(tester.widget<TextField>(passwordField).obscureText, isTrue);
@@ -88,8 +113,9 @@ void main() {
     expect(tester.widget<TextField>(passwordField).obscureText, isFalse);
   });
 
-  testWidgets('valid login navigates to dashboard shell', (tester) async {
-    await tester.pumpWidget(MiBoletaApp(api: _FakeApiService()));
+  testWidgets('valid login shows reorganized tabs including Perfil and Boletas',
+      (tester) async {
+    await tester.pumpWidget(ConsultaApp(api: _FakeApiService()));
 
     await tester.enterText(find.byType(TextFormField).first, '62814906');
     await tester.enterText(find.byType(TextFormField).last, '123456');
@@ -98,12 +124,17 @@ void main() {
 
     expect(find.text('Resumen del sistema'), findsOneWidget);
     expect(find.text('Boletas'), findsOneWidget);
-    expect(find.text('Empleados'), findsAtLeastNWidgets(1));
-    expect(find.text('Usuarios'), findsAtLeastNWidgets(1));
-    expect(find.text('Periodos'), findsAtLeastNWidgets(1));
+    expect(find.text('Gestión'), findsOneWidget);
+    expect(find.text('Perfil'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.text('ABRIL 2026'), findsOneWidget);
+
+    // Navigate to Boletas tab and verify boleta item and download button.
+    await tester.tap(find.text('Boletas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abril 2026'), findsOneWidget);
+    expect(find.byTooltip('Descargar PDF'), findsOneWidget);
   });
 }

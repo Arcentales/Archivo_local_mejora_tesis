@@ -6,7 +6,10 @@ if(isset($_GET['ver'])){ // visualizar PDF y registrar acceso
   $path=__DIR__.'/boletas/'.basename($b['ruta_archivo']).'/'.basename($b['archivo']);
   if(!is_file($path)) die('Archivo no encontrado en /boletas');
   $pdo->prepare("UPDATE boleta SET visualizacion=NOW(),direccion_ip=? WHERE id=?")->execute([$_SERVER['REMOTE_ADDR'],$b['id']]);
-  header('Content-Type: application/pdf'); readfile($path); exit; }
+  $disp = isset($_GET['dl']) ? 'attachment' : 'inline';
+  header('Content-Type: application/pdf');
+  header('Content-Disposition: '.$disp.'; filename="'.basename($b['archivo']).'"');
+  readfile($path); exit; }
 $anno=(int)($_GET['anno']??0); $mes=(int)($_GET['mes']??0); $dni=trim($_GET['dni']??'');
 $w=['1=1']; $a=[];
 if(!$admin){ $w[]='numero_dni=?'; $a[]=$u['usu_usuario']; } elseif($dni!==''){ $w[]='numero_dni LIKE ?'; $a[]="%$dni%"; }
@@ -18,5 +21,5 @@ head('Boletas'); ?>
 <div class="card"><table><tr><th>DNI</th><th>Periodo</th><th>Código</th><th>Última visualización</th><th></th></tr>
 <?php foreach($s as $b): ?><tr><td><?=e($b['numero_dni'])?></td><td><?=e($b['anno'].'-'.$b['mes'])?></td><td><?=e($b['codigo_verificacion'])?></td>
 <td><?=str_starts_with($b['visualizacion'],'0000')?'Nunca':e($b['visualizacion'].' · '.$b['direccion_ip'])?></td>
-<td><?php if(!empty($u['menu_visualizar_boleta'])||$admin) echo '<a class="btn" target="_blank" href="?ver='.$b['id'].'">Ver PDF</a>'; ?></td></tr><?php endforeach ?></table></div>
+<td><?php if(!empty($u['menu_visualizar_boleta'])||$admin) echo '<a class="btn" target="_blank" href="?ver='.$b['id'].'">Ver PDF</a> <a class="btn" href="?ver='.$b['id'].'&dl=1">Descargar</a>'; ?></td></tr><?php endforeach ?></table></div>
 <?php foot();

@@ -55,7 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: MiBoletaTheme.danger),
+            style: FilledButton.styleFrom(backgroundColor: ConsultaTheme.danger),
             child: const Text('Salir'),
           ),
         ],
@@ -115,16 +115,22 @@ class _ProfilePageState extends State<ProfilePage> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: MiBoletaTheme.cardBorder),
+                  gradient: ConsultaTheme.headerGradient,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1E16325B),
+                      blurRadius: 16,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Row(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 28,
-                      backgroundColor: MiBoletaTheme.forest,
-                      child: Icon(
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      child: const Icon(
                         Icons.person_rounded,
                         color: Colors.white,
                         size: 30,
@@ -138,16 +144,16 @@ class _ProfilePageState extends State<ProfilePage> {
                           Text(
                             profile.nombreCompleto,
                             style: const TextStyle(
-                              color: MiBoletaTheme.ink,
+                              color: Colors.white,
                               fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           Text(
                             'DNI: ${profile.user.dni} · ${profile.user.rol}',
-                            style: const TextStyle(
-                              color: MiBoletaTheme.muted,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 13,
                             ),
                           ),
@@ -163,7 +169,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: MiBoletaTheme.cardBorder),
+                  border: Border.all(color: ConsultaTheme.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +179,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
-                        color: MiBoletaTheme.ink,
+                        color: ConsultaTheme.ink,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -193,7 +199,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: MiBoletaTheme.cardBorder),
+                  border: Border.all(color: ConsultaTheme.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +209,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
-                        color: MiBoletaTheme.ink,
+                        color: ConsultaTheme.ink,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -226,6 +232,14 @@ class _ProfilePageState extends State<ProfilePage> {
                 height: 50,
                 child: OutlinedButton.icon(
                   onPressed: _changePassword,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ConsultaTheme.navy,
+                    side: const BorderSide(color: ConsultaTheme.line),
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                   icon: const Icon(Icons.lock_reset_rounded),
                   label: const Text('Cambiar contraseña'),
                 ),
@@ -236,7 +250,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: FilledButton.icon(
                   onPressed: _confirmLogout,
                   style: FilledButton.styleFrom(
-                    backgroundColor: MiBoletaTheme.danger,
+                    backgroundColor: ConsultaTheme.danger,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -271,14 +285,14 @@ class _InfoLine extends StatelessWidget {
             width: 105,
             child: Text(
               label,
-              style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 13),
+              style: const TextStyle(color: ConsultaTheme.muted, fontSize: 13),
             ),
           ),
           Expanded(
             child: Text(
               value.trim().isEmpty ? '—' : value,
               style: const TextStyle(
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -302,16 +316,15 @@ class _PermChip extends StatelessWidget {
       avatar: Icon(
         enabled ? Icons.check_circle_rounded : Icons.cancel_outlined,
         size: 16,
-        color: enabled ? MiBoletaTheme.forest : MiBoletaTheme.muted,
+        color: enabled ? ConsultaTheme.blue : ConsultaTheme.muted,
       ),
       label: Text(label),
-      backgroundColor: enabled
-          ? const Color(0xFFE7F1EB)
-          : MiBoletaTheme.background,
+      backgroundColor:
+          enabled ? ConsultaTheme.surfaceAlt : ConsultaTheme.background,
       side: BorderSide.none,
       labelStyle: TextStyle(
         fontSize: 12,
-        color: enabled ? MiBoletaTheme.forest : MiBoletaTheme.muted,
+        color: enabled ? ConsultaTheme.navy : ConsultaTheme.muted,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -397,7 +410,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          style: FilledButton.styleFrom(backgroundColor: MiBoletaTheme.green),
+          style: FilledButton.styleFrom(backgroundColor: ConsultaTheme.navy),
           child: const Text('Actualizar'),
         ),
       ],

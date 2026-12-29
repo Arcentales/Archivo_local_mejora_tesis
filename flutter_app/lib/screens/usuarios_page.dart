@@ -80,7 +80,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: MiBoletaTheme.danger),
+            style: FilledButton.styleFrom(backgroundColor: ConsultaTheme.danger),
             child: const Text('Eliminar'),
           ),
         ],
@@ -104,7 +104,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        backgroundColor: MiBoletaTheme.forest,
+        backgroundColor: ConsultaTheme.navy,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_rounded),
         label: const Text('Nuevo'),
@@ -131,7 +131,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
                 IconButton.filled(
                   onPressed: _load,
                   style: IconButton.styleFrom(
-                    backgroundColor: MiBoletaTheme.green,
+                    backgroundColor: ConsultaTheme.blue,
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.search_rounded),
@@ -139,7 +139,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
               ],
             ),
           ),
-          const Divider(height: 1, color: MiBoletaTheme.cardBorder),
+          const Divider(height: 1, color: ConsultaTheme.cardBorder),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _load,
@@ -172,7 +172,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
       return const Center(
         child: Text(
           'No se encontraron usuarios.',
-          style: TextStyle(color: MiBoletaTheme.muted),
+          style: TextStyle(color: ConsultaTheme.muted),
         ),
       );
     }
@@ -188,7 +188,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: MiBoletaTheme.cardBorder),
+            border: Border.all(color: ConsultaTheme.cardBorder),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -196,7 +196,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
               u.empleadoNombre.isNotEmpty ? u.empleadoNombre : 'DNI ${u.dni}',
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
               ),
             ),
             subtitle: Column(
@@ -205,22 +205,22 @@ class _UsuariosPageState extends State<UsuariosPage> {
                 const SizedBox(height: 4),
                 Text(
                   'Usuario: ${u.dni} · Rol: ${u.rol}',
-                  style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 12.5),
+                  style: const TextStyle(color: ConsultaTheme.muted, fontSize: 12.5),
                 ),
                 if (u.areaNombre.isNotEmpty)
                   Text(
                     u.areaNombre,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: MiBoletaTheme.muted, fontSize: 12),
+                    style: const TextStyle(color: ConsultaTheme.muted, fontSize: 12),
                   ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? const Color(0xFFE7F1EB)
-                        : const Color(0xFFFBE9E7),
+                        ? const Color(0xFFCCFBF1)
+                        : const Color(0xFFFEE2E2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -228,7 +228,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: isActive ? MiBoletaTheme.forest : MiBoletaTheme.danger,
+                      color: isActive ? ConsultaTheme.teal : ConsultaTheme.danger,
                     ),
                   ),
                 ),
@@ -424,7 +424,7 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
               'Permisos de menú',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: MiBoletaTheme.ink,
+                color: ConsultaTheme.ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -432,7 +432,7 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: MiBoletaTheme.cardBorder),
+                border: Border.all(color: ConsultaTheme.cardBorder),
               ),
               child: Column(
                 children: [
@@ -470,7 +470,7 @@ class _UsuarioFormPageState extends State<UsuarioFormPage> {
               child: FilledButton(
                 onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
-                  backgroundColor: MiBoletaTheme.green,
+                  backgroundColor: ConsultaTheme.blue,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

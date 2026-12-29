@@ -59,7 +59,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createPeriodo,
-        backgroundColor: MiBoletaTheme.forest,
+        backgroundColor: ConsultaTheme.navy,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nuevo periodo'),
@@ -97,7 +97,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
             child: Center(
               child: Text(
                 'No hay periodos registrados.',
-                style: TextStyle(color: MiBoletaTheme.muted),
+                style: TextStyle(color: ConsultaTheme.muted),
               ),
             ),
           ),
@@ -117,7 +117,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: MiBoletaTheme.cardBorder),
+            border: Border.all(color: ConsultaTheme.cardBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +128,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
                     child: Text(
                       '${p.nombremes} ${p.anno}',
                       style: const TextStyle(
-                        color: MiBoletaTheme.ink,
+                        color: ConsultaTheme.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -139,16 +139,16 @@ class _PeriodosPageState extends State<PeriodosPage> {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: isClosed
-                          ? const Color(0xFFE7F1EB)
-                          : const Color(0xFFFFF4E0),
+                          ? const Color(0xFFCCFBF1)
+                          : const Color(0xFFFEF3C7),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       p.estadoProceso,
                       style: TextStyle(
                         color: isClosed
-                            ? MiBoletaTheme.forest
-                            : const Color(0xFF9A6700),
+                            ? ConsultaTheme.teal
+                            : ConsultaTheme.amber,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -160,7 +160,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
               Text(
                 'Carpeta: ${p.ruta}',
                 style:
-                    const TextStyle(color: MiBoletaTheme.muted, fontSize: 12.5),
+                    const TextStyle(color: ConsultaTheme.muted, fontSize: 12.5),
               ),
               const SizedBox(height: 8),
               Row(
@@ -178,7 +178,7 @@ class _PeriodosPageState extends State<PeriodosPage> {
                   Text(
                     p.estado,
                     style: const TextStyle(
-                      color: MiBoletaTheme.green,
+                      color: ConsultaTheme.blue,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -204,19 +204,19 @@ class _MetaPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: MiBoletaTheme.background,
+        color: ConsultaTheme.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: MiBoletaTheme.forest),
+          Icon(icon, size: 14, color: ConsultaTheme.navy),
           const SizedBox(width: 4),
           Text(
             label,
             style: const TextStyle(
               fontSize: 12,
-              color: MiBoletaTheme.ink,
+              color: ConsultaTheme.ink,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -350,7 +350,7 @@ class _CreatePeriodoDialogState extends State<_CreatePeriodoDialog> {
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          style: FilledButton.styleFrom(backgroundColor: MiBoletaTheme.green),
+          style: FilledButton.styleFrom(backgroundColor: ConsultaTheme.navy),
           child: const Text('Crear'),
         ),
       ],
